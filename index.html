@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nova — iOS AI Task &amp; Media Studio</title>
+
+  <!-- iOS & Android PWA Meta Tags for Home Screen Install -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nova AI" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#007AFF" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2364D2FF'/%3E%3Cstop offset='50%25' stop-color='%23007AFF'/%3E%3Cstop offset='100%25' stop-color='%235856D6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='42' fill='url(%23g)'/%3E%3Cpath d='M90 36l12 36 36 12-36 12-12 36-12-36-36-12 36-12z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Nova%20AI%20Productivity%20Studio%22%2C%22short_name%22%3A%22Nova%20AI%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F2F2F7%22%2C%22theme_color%22%3A%22%23007AFF%22%7D" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Vazirmatn', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            iosBg: '#F2F2F7',
+            iosCard: '#FFFFFF',
+            iosDarkBg: '#000000',
+            iosDarkCard: '#1C1C1E',
+            iosDarkElevated: '#2C2C2E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --accent-glow: rgba(0, 122, 255, 0.35);
+    }
+    html, body {
+      font-family: 'Inter', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+    }
+    .dark .ios-glass {
+      background: rgba(28, 28, 30, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+    }
+    .ios-shadow {
+      box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .dark .ios-shadow {
+      box-shadow: 0 8px 30px -6px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent); }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(142, 142, 147, 0.3); border-radius: 9999px; }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: hue-rotate(0deg); }
+      50% { transform: scale(1.06) rotate(12deg); filter: hue-rotate(15deg); }
+    }
+    .ai-orb {
+      background: radial-gradient(circle at 30% 30%, #64D2FF, #007AFF 42%, #5856D6 75%, #FF2D55);
+      animation: orbPulse 6s ease-in-out infinite;
+      box-shadow: 0 0 24px var(--accent-glow);
+    }
+    .ai-orb-speaking {
+      animation: orbPulse 1.2s ease-in-out infinite;
+      box-shadow: 0 0 36px rgba(90, 200, 250, 0.8), 0 0 60px rgba(88, 86, 214, 0.5);
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: viewFade 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.8); }
+      50% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .check-pop { animation: checkPop 0.22s ease-out; }
+
+    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem); }
+    @media (min-width: 1024px) {
+      .pb-safe { padding-bottom: 2.5rem; }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .ring-circle {
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Loading shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .shimmer {
+      background: linear-gradient(90deg, rgba(148,163,184,0.12) 25%, rgba(148,163,184,0.28) 50%, rgba(148,163,184,0.12) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="bg-iosBg text-slate-900 dark:bg-iosDarkBg dark:text-slate-100 antialiased min-h-screen transition-colors duration-300">
+
+  <div class="flex min-h-screen">
+
+    <!-- Left Frosted Sidebar (Desktop lg+) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 lg:left-0 z-30 ios-glass border-r border-black/5 dark:border-white/10 p-5 justify-between">
+      <div>
+        <div class="flex items-center gap-3 px-2 mb-6">
+          <div class="w-10 h-10 rounded-2xl ai-orb flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight leading-none">Nova</h1>
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-1">AI Task &amp; Media Studio</p>
+          </div>
+        </div>
+
+        <button id="sidebarNewTaskBtn" class="w-full accent-bg text-white font-semibold text-sm py-3 px-4 rounded-2xl shadow-lg shadow-blue-500/20 hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2 mb-5">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="newTask">New Task</span>
+        </button>
+
+        <nav class="space-y-1" id="desktopNav">
+          <button data-tab="today" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+            <span data-i18n="navToday">Today</span>
+            <span id="navTodayBadge" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300">0</span>
+          </button>
+          <button data-tab="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span data-i18n="navTasks">All Tasks</span>
+            <span id="navTasksBadge" class="ml-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300">0</span>
+          </button>
+          <button data-tab="chat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="message-circle-code" class="w-4 h-4"></i>
+            <span data-i18n="navChat">AI Assistant</span>
+            <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">FREE</span>
+          </button>
+          <button data-tab="studio" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="clapperboard" class="w-4 h-4"></i>
+            <span data-i18n="navStudio">AI Studio</span>
+            <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400">NEW</span>
+          </button>
+          <button data-tab="ideas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+            <span data-i18n="navIdeas">Ideas Lab</span>
+          </button>
+          <button data-tab="insights" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span data-i18n="navInsights">Insights</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="rounded-2xl bg-slate-100/80 dark:bg-iosDarkElevated/70 p-3.5 border border-black/5 dark:border-white/5">
+          <div class="flex items-center gap-3">
+            <div class="relative w-11 h-11 shrink-0">
+              <svg class="w-11 h-11" viewBox="0 0 44 44">
+                <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" class="text-slate-200 dark:text-slate-700" stroke-width="5" />
+                <circle id="sidebarRingCircle" cx="22" cy="22" r="18" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" class="ring-circle" />
+              </svg>
+              <span id="sidebarRingPct" class="absolute inset-0 flex items-center justify-center text-[10px] font-bold">0%</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold truncate">Auto-Saved Locally</p>
+              <p id="sidebarStreakText" class="text-[11px] text-slate-500 dark:text-slate-400">0 of 0 completed</p>
+            </div>
+          </div>
+        </div>
+
+        <button id="openInstallBtnDesktop" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Install on Phone</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="langToggleDesktop" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100/80 dark:bg-iosDarkElevated/70 hover:bg-slate-200/80 dark:hover:bg-slate-700/60 transition">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            <span id="langLabelDesktop">فارسی</span>
+          </button>
+          <button id="themeToggleDesktop" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold bg-slate-100/80 dark:bg-iosDarkElevated/70 hover:bg-slate-200/80 dark:hover:bg-slate-700/60 transition">
+            <i data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-amber-400"></i>
+            <span id="themeLabelDesktop">Dark</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:ml-72 min-w-0">
+
+      <!-- Mobile Sticky Top Bar -->
+      <header class="lg:hidden sticky top-0 z-20 ios-glass border-b border-black/5 dark:border-white/10 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl ai-orb flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-bold leading-none">Nova</h1>
+            <p id="mobileHeaderSub" class="text-[10px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Today</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="openInstallBtnMobile" aria-label="Install on Phone" class="w-9 h-9 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </button>
+          <button id="themeToggleMobile" aria-label="Toggle Theme" class="w-9 h-9 rounded-full bg-slate-200/70 dark:bg-iosDarkElevated flex items-center justify-center active:scale-95 transition">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          </button>
+          <button id="mobileNewTaskBtn" aria-label="Add Task" class="w-9 h-9 rounded-full accent-bg text-white flex items-center justify-center shadow-md active:scale-95 transition">
+            <i data-lucide="plus" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-safe">
+
+        <!-- ================= VIEW 1: TODAY ================= -->
+        <section id="view-today" class="app-view view-enter space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p id="liveDateText" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tuesday, Dec 22</p>
+              <h2 id="greetingTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Good afternoon</h2>
+            </div>
+            <button id="dynamicIslandBtn" class="self-start sm:self-auto inline-flex items-center gap-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2 rounded-full text-xs font-semibold shadow-lg hover:scale-[1.02] active:scale-[0.98] transition">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="dynamicIslandText">3 day streak • Talk to Nova</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Active Focus Hero Card -->
+            <div class="md:col-span-7 rounded-3xl p-5 sm:p-6 text-white relative overflow-hidden ios-shadow" style="background: linear-gradient(135deg, #007AFF 0%, #5856D6 65%, #7C3AED 100%);">
+              <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+              <div class="relative z-10 flex flex-col h-full justify-between gap-5">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-white/20 backdrop-blur px-2.5 py-1 rounded-full">
+                      <i data-lucide="zap" class="w-3 h-3"></i> Active Focus
+                    </span>
+                    <h3 id="focusTaskTitle" class="text-lg sm:text-xl font-bold mt-2.5 leading-snug">Select a task to start deep work</h3>
+                    <p id="focusTaskMeta" class="text-xs text-white/80 mt-1">Freelancing • 25 min sprint</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div id="timerDisplay" class="text-3xl sm:text-4xl font-extrabold tabular-nums tracking-tight">25:00</div>
+                    <div class="flex items-center justify-end gap-1 mt-1">
+                      <button data-timer-min="25" class="timer-preset text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/25 hover:bg-white/35 transition">25m</button>
+                      <button data-timer-min="15" class="timer-preset text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/25 transition">15m</button>
+                      <button data-timer-min="5" class="timer-preset text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/25 transition">5m</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button id="timerToggleBtn" class="bg-white text-blue-600 font-semibold text-sm px-5 py-2.5 rounded-2xl shadow hover:bg-slate-50 active:scale-[0.97] transition inline-flex items-center gap-2">
+                    <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                    <span id="timerToggleLabel">Start Focus</span>
+                  </button>
+                  <button id="timerResetBtn" class="bg-white/20 hover:bg-white/30 text-white font-medium text-sm px-3.5 py-2.5 rounded-2xl transition inline-flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Reset</span>
+                  </button>
+                  <button id="timerCompleteBtn" class="bg-emerald-400/25 hover:bg-emerald-400/40 text-white font-medium text-sm px-3.5 py-2.5 rounded-2xl transition inline-flex items-center gap-1.5 ml-auto">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                    <span>Done</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Progress Ring Card -->
+            <div class="md:col-span-5 bg-white dark:bg-iosDarkCard rounded-3xl p-5 ios-shadow flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold">Today's Progress</h3>
+                  <p id="progressSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Keep your rhythm strong</p>
+                </div>
+                <button id="generateDailyPlanBtn" class="text-xs font-semibold accent-soft-bg accent-text px-3 py-1.5 rounded-full hover:opacity-80 active:scale-95 transition inline-flex items-center gap-1.5">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                  <span>Daily Plan</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-5">
+                <div class="relative w-24 h-24 shrink-0">
+                  <svg class="w-24 h-24" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" class="text-slate-100 dark:text-slate-800" stroke-width="10" />
+                    <circle id="heroRingCircle" cx="50" cy="50" r="40" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="251.3" stroke-dashoffset="251.3" class="ring-circle" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="heroRingPct" class="text-xl font-extrabold leading-none">0%</span>
+                    <span class="text-[10px] font-medium text-slate-400 mt-1">DONE</span>
+                  </div>
+                </div>
+                <div class="flex-1 space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Freelancing</span>
+                    <span id="kpiFreelance" class="font-bold">0/0</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Developing</span>
+                    <span id="kpiDev" class="font-bold">0/0</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>Designing</span>
+                    <span id="kpiDesign" class="font-bold">0/0</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-slate-600 dark:text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Other</span>
+                    <span id="kpiOther" class="font-bold">0/0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions Strip (AI Chat + AI Studio Shortcut) -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-8 bg-white dark:bg-iosDarkCard rounded-3xl p-3 ios-shadow flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl ai-orb flex items-center justify-center shrink-0">
+                <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+              </div>
+              <input id="quickAiInput" type="text" placeholder="Ask Nova or type: &quot;generate image: ...&quot; or &quot;add task: ...&quot;" class="flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400 min-w-0" />
+              <button id="quickAiVoiceBtn" aria-label="Voice input" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-iosDarkElevated hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition shrink-0">
+                <i data-lucide="mic" class="w-4 h-4 text-slate-600 dark:text-slate-300"></i>
+              </button>
+              <button id="quickAiSendBtn" class="accent-bg text-white text-xs font-semibold px-4 py-2.5 rounded-2xl hover:opacity-90 active:scale-95 transition shrink-0">Ask</button>
+            </div>
+            <button data-goto="studio" class="sm:col-span-4 rounded-3xl p-3.5 text-white ios-shadow flex items-center justify-between gap-3 hover:opacity-95 active:scale-[0.98] transition" style="background: linear-gradient(135deg, #EC4899, #8B5CF6);">
+              <div class="text-left">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-white/80">Free AI Studio</p>
+                <p class="text-sm font-bold">Image &amp; Video Gen</p>
+              </div>
+              <div class="w-9 h-9 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+                <i data-lucide="clapperboard" class="w-4 h-4"></i>
+              </div>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-bold tracking-tight">Today's Priorities</h3>
+              <button data-goto="tasks" class="text-xs font-semibold accent-text hover:underline">See all</button>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="todayCategoryPills">
+              <button data-cat="All" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">All</button>
+              <button data-cat="Freelancing" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Freelancing</button>
+              <button data-cat="Developing" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Developing</button>
+              <button data-cat="Designing" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Designing</button>
+              <button data-cat="Other" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Other</button>
+            </div>
+            <div id="todayTasksList" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 2: ALL TASKS ================= -->
+        <section id="view-tasks" class="app-view hidden view-enter space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Tasks</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Everything saves automatically in your browser</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="tasksGenerateBtn" class="bg-white dark:bg-iosDarkCard text-xs font-semibold px-3.5 py-2.5 rounded-2xl ios-shadow hover:opacity-90 active:scale-95 transition inline-flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 accent-text"></i><span>Auto-Generate</span>
+              </button>
+              <button id="tasksAddBtn" class="accent-bg text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-md hover:opacity-95 active:scale-95 transition inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i><span>Add Task</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 bg-white dark:bg-iosDarkCard rounded-2xl px-4 py-2.5 ios-shadow flex items-center gap-2.5">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              <input id="taskSearchInput" type="text" placeholder="Search tasks..." class="bg-transparent text-sm w-full outline-none placeholder:text-slate-400" />
+            </div>
+            <div class="inline-flex bg-slate-200/70 dark:bg-iosDarkCard p-1 rounded-2xl shrink-0" id="taskStatusTabs">
+              <button data-status="all" class="status-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">All</button>
+              <button data-status="active" class="status-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Active</button>
+              <button data-status="done" class="status-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Completed</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="tasksCategoryPills">
+            <button data-cat="All" class="cat-pill-all px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">All</button>
+            <button data-cat="Freelancing" class="cat-pill-all px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Freelancing</button>
+            <button data-cat="Developing" class="cat-pill-all px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Developing</button>
+            <button data-cat="Designing" class="cat-pill-all px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Designing</button>
+            <button data-cat="Other" class="cat-pill-all px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0">Other</button>
+          </div>
+
+          <div id="allTasksList" class="space-y-2.5"></div>
+          <div class="flex justify-end">
+            <button id="clearCompletedBtn" class="text-xs font-semibold text-rose-500 hover:text-rose-600 transition px-3 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-500/10">
+              Clear Completed Tasks
+            </button>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 3: AI ASSISTANT ================= -->
+        <section id="view-chat" class="app-view hidden view-enter">
+          <div class="bg-white dark:bg-iosDarkCard rounded-3xl ios-shadow overflow-hidden flex flex-col" style="height: calc(100vh - 9.5rem); min-height: 480px; max-height: 760px;">
+            <div class="px-5 py-3.5 border-b border-black/5 dark:border-white/10 flex items-center justify-between gap-3 shrink-0">
+              <div class="flex items-center gap-3">
+                <div id="chatOrb" class="w-10 h-10 rounded-full ai-orb flex items-center justify-center shrink-0">
+                  <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm font-bold leading-none flex items-center gap-2">
+                    Nova AI
+                    <span id="aiModeBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Built-In Free</span>
+                  </h2>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Tasks, coaching, free image &amp; motion video gen</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="ttsToggleBtn" title="Toggle Read Aloud" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-iosDarkElevated flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  <i data-lucide="volume-x" class="w-4 h-4"></i>
+                </button>
+                <button id="aiSettingsBtn" title="AI Engine Settings" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-iosDarkElevated flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  <i data-lucide="settings-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="chatMessages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5"></div>
+
+            <div class="px-4 py-2 border-t border-black/5 dark:border-white/5 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 bg-slate-50/70 dark:bg-black/20">
+              <button data-prompt="generate image: futuristic iOS glass workspace minimal blue neon" class="ai-chip text-[11px] font-semibold px-3 py-1.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 transition shrink-0">Generate Image</button>
+              <button data-prompt="make video: glowing neon glass cube floating in dark studio" class="ai-chip text-[11px] font-semibold px-3 py-1.5 rounded-full bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20 transition shrink-0">Make Video</button>
+              <button data-prompt="Generate my daily plan across freelancing, coding, and design" class="ai-chip text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-iosDarkElevated border border-black/5 dark:border-white/10 transition shrink-0">Plan my day</button>
+              <button data-prompt="Give me freelancing ideas and tasks to win clients" class="ai-chip text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-iosDarkElevated border border-black/5 dark:border-white/10 transition shrink-0">Freelance tasks</button>
+              <button data-prompt="Write a short freelance proposal template" class="ai-chip text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-iosDarkElevated border border-black/5 dark:border-white/10 transition shrink-0">Pitch template</button>
+            </div>
+
+            <form id="chatForm" class="p-3 sm:p-4 border-t border-black/5 dark:border-white/10 flex items-center gap-2 shrink-0 bg-white dark:bg-iosDarkCard">
+              <button type="button" id="chatVoiceBtn" aria-label="Speak to Nova" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-iosDarkElevated hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center transition shrink-0">
+                <i data-lucide="mic" class="w-4 h-4 text-slate-600 dark:text-slate-300"></i>
+              </button>
+              <input id="chatInput" type="text" placeholder="Message Nova or &quot;generate image: ...&quot;" class="flex-1 bg-slate-100 dark:bg-iosDarkElevated rounded-full px-4 py-2.5 text-sm outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-blue-500/30 min-w-0" />
+              <button type="submit" aria-label="Send message" class="w-10 h-10 rounded-full accent-bg text-white flex items-center justify-center shadow-md hover:opacity-95 active:scale-95 transition shrink-0">
+                <i data-lucide="arrow-up" class="w-5 h-5"></i>
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 4: AI MEDIA STUDIO (FREE IMAGE & VIDEO) ================= -->
+        <section id="view-studio" class="app-view hidden view-enter space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-2">
+                AI Media Studio
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">FREE</span>
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Generate AI images &amp; export real animated motion videos (.webm) with zero API keys</p>
+            </div>
+            <div class="inline-flex bg-slate-200/70 dark:bg-iosDarkCard p-1 rounded-2xl shrink-0">
+              <button id="studioTabImg" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition bg-white dark:bg-iosDarkElevated shadow-sm">Image Gen</button>
+              <button id="studioTabVid" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition text-slate-500 dark:text-slate-400">Video Creator</button>
+            </div>
+          </div>
+
+          <!-- IMAGE GENERATOR PANEL -->
+          <div id="studioImgPanel" class="space-y-5">
+            <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 sm:p-6 ios-shadow space-y-4">
+              <div>
+                <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1.5">Describe your image (English works best for free models)</label>
+                <textarea id="imgPromptInput" rows="2" placeholder="e.g. minimalist modern iOS app icon glass orb floating on clean dark blue studio background, 8k, studio lighting" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-500/30 resize-none"></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">Style Preset</label>
+                  <select id="imgStyleSelect" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3.5 py-2.5 text-xs font-semibold outline-none">
+                    <option value="apple keynote product photography, clean minimal lighting">iOS Clean 3D</option>
+                    <option value="modern flat UI UX mockup dribbble trending">UI/UX Mockup</option>
+                    <option value="photorealistic cinematic lighting ultra detailed 8k">Photorealistic</option>
+                    <option value="cyberpunk neon glowing dark aesthetic">Cyberpunk Neon</option>
+                    <option value="isometric digital art vibrant pastel colors">Isometric Pastel</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">Aspect Ratio</label>
+                  <select id="imgRatioSelect" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3.5 py-2.5 text-xs font-semibold outline-none">
+                    <option value="768x768">Square (1:1)</option>
+                    <option value="1024x576">Landscape (16:9)</option>
+                    <option value="576x1024">Phone Reel (9:16)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">Free Model</label>
+                  <select id="imgModelSelect" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3.5 py-2.5 text-xs font-semibold outline-none">
+                    <option value="flux">Flux (Best Quality)</option>
+                    <option value="turbo">Turbo (Fastest)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button id="generateImgBtn" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl text-white text-sm font-semibold shadow-lg hover:opacity-95 active:scale-[0.98] transition inline-flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #007AFF, #8B5CF6);">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>Generate Free Image</span>
+                </button>
+                <span class="text-[11px] text-slate-400">Powered by Pollinations.ai • No API key needed</span>
+              </div>
+            </div>
+
+            <!-- Live Generated Preview -->
+            <div id="imgPreviewCard" class="hidden bg-white dark:bg-iosDarkCard rounded-3xl p-4 sm:p-5 ios-shadow space-y-3">
+              <div class="relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-iosDarkElevated flex items-center justify-center min-h-[280px]">
+                <div id="imgLoader" class="absolute inset-0 shimmer flex flex-col items-center justify-center gap-2">
+                  <div class="w-10 h-10 rounded-full ai-orb"></div>
+                  <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">Generating your AI artwork...</p>
+                </div>
+                <img id="generatedImgEl" alt="AI generated artwork" class="max-h-[460px] w-auto object-contain rounded-2xl opacity-0 transition-opacity duration-500" />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p id="generatedImgCaption" class="text-xs text-slate-500 dark:text-slate-400 truncate max-w-md"></p>
+                <div class="flex items-center gap-2">
+                  <button id="sendToVideoBtn" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-pink-500/12 text-pink-600 dark:text-pink-400 hover:bg-pink-500/20 transition inline-flex items-center gap-1.5">
+                    <i data-lucide="clapperboard" class="w-3.5 h-3.5"></i> Animate Video
+                  </button>
+                  <a id="downloadImgLink" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl accent-soft-bg accent-text hover:opacity-80 transition inline-flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i> Open / Save
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Saved Gallery -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Saved Gallery</h3>
+                <span id="galleryCount" class="text-xs text-slate-400">0 items</span>
+              </div>
+              <div id="mediaGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- VIDEO CREATOR PANEL -->
+          <div id="studioVidPanel" class="hidden space-y-5">
+            <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 sm:p-6 ios-shadow space-y-4">
+              <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-700 dark:text-indigo-300 leading-relaxed">
+                <strong>Instant In-Browser Motion Video Creator:</strong> Renders a real smooth <strong>.webm video</strong> right on your device (no server fees, works offline!) with cinematic camera motion, lighting effects &amp; custom title text. You can also upload any photo from your phone.
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                <div class="md:col-span-6 space-y-3">
+                  <div>
+                    <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Video Scene Title / Overlay Text</label>
+                    <input id="vidCaptionInput" type="text" placeholder="e.g. Future of Design • 2026" value="Nova AI Studio" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-4 py-2.5 text-sm outline-none" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">Camera Motion</label>
+                      <select id="vidMotionSelect" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3 py-2.5 text-xs font-semibold outline-none">
+                        <option value="zoom">Smooth Zoom In</option>
+                        <option value="pan">Cinematic Pan</option>
+                        <option value="pulse">Orbit Glow Pulse</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">Duration</label>
+                      <select id="vidDurationSelect" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3 py-2.5 text-xs font-semibold outline-none">
+                        <option value="4">4 seconds</option>
+                        <option value="6">6 seconds</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">Upload Background Photo (Optional)</label>
+                    <input id="vidImageUpload" type="file" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-600 dark:file:text-blue-400 hover:file:bg-blue-500/20" />
+                  </div>
+                  <button id="renderVideoBtn" class="w-full py-3 rounded-2xl text-white text-sm font-semibold shadow-lg hover:opacity-95 active:scale-[0.98] transition inline-flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #EC4899, #8B5CF6);">
+                    <i data-lucide="film" class="w-4 h-4"></i>
+                    <span id="renderVideoLabel">Create &amp; Export Video (.webm)</span>
+                  </button>
+                  <p id="vidStatusText" class="text-[11px] text-center text-slate-400"></p>
+                </div>
+
+                <div class="md:col-span-6 flex flex-col gap-3">
+                  <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center">
+                    <canvas id="videoCanvas" width="640" height="360" class="w-full h-full object-cover"></canvas>
+                  </div>
+                  <div id="vidDownloadWrap" class="hidden flex items-center justify-between gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-4 py-2.5">
+                    <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Video Ready!</span>
+                    <a id="vidDownloadLink" download="nova-ai-video.webm" class="text-xs font-bold px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 transition inline-flex items-center gap-1.5">
+                      <i data-lucide="download" class="w-3.5 h-3.5"></i> Download .webm
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- External Free Text-to-Video Quick Launchers -->
+            <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 ios-shadow space-y-3">
+              <h3 class="text-sm font-bold">Full Cinematic Text-to-Video (Free Tier Platforms)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">For photorealistic Hollywood-style video clips with free daily credits, copy your prompt and open one of these trusted generators:</p>
+              <div class="flex flex-wrap gap-2">
+                <a href="https://klingai.com" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-iosDarkElevated hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1.5">Kling AI <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                <a href="https://lumalabs.ai/dream-machine" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-iosDarkElevated hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1.5">Luma Dream Machine <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                <a href="https://pika.art" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-iosDarkElevated hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1.5">Pika Art <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                <a href="https://hailuoai.video" target="_blank" rel="noopener" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-iosDarkElevated hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1.5">Hailuo AI <i data-lucide="external-link" class="w-3 h-3"></i></a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 5: IDEAS LAB ================= -->
+        <section id="view-ideas" class="app-view hidden view-enter space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ideas Lab</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Fresh iOS-style challenges, growth tasks &amp; freelance tools</p>
+            </div>
+            <button id="shuffleIdeasBtn" class="self-start sm:self-auto bg-white dark:bg-iosDarkCard text-xs font-semibold px-4 py-2.5 rounded-2xl ios-shadow hover:opacity-90 active:scale-95 transition inline-flex items-center gap-2">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5 accent-text"></i><span>Shuffle Ideas</span>
+            </button>
+          </div>
+          <div id="ideasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+          <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 sm:p-6 ios-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 accent-text"></i> Freelance Rate Calculator</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Quickly price your hourly or project rate</p>
+              </div>
+              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">Live Tool</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+              <div>
+                <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1.5">Monthly Income Goal ($)</label>
+                <input id="calcIncome" type="number" value="2500" min="100" step="100" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-4 py-2.5 text-sm font-semibold outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1.5">Billable Hours / Week</label>
+                <input id="calcHours" type="number" value="25" min="5" max="70" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-4 py-2.5 text-sm font-semibold outline-none" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1.5">Monthly Tools / Costs ($)</label>
+                <input id="calcExpenses" type="number" value="150" min="0" step="10" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-4 py-2.5 text-sm font-semibold outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-2xl bg-slate-50 dark:bg-iosDarkElevated/70 p-4 text-center">
+                <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Hourly Rate</p>
+                <p id="calcHourlyOut" class="text-2xl font-extrabold accent-text mt-1">$26/hr</p>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-iosDarkElevated/70 p-4 text-center">
+                <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">10-Hr Mini Project</p>
+                <p id="calcMiniOut" class="text-2xl font-extrabold mt-1">$265</p>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-iosDarkElevated/70 p-4 text-center">
+                <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Weekly Target</p>
+                <p id="calcWeeklyOut" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">$663</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW 6: INSIGHTS & SETTINGS ================= -->
+        <section id="view-insights" class="app-view hidden view-enter space-y-5">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Insights &amp; Settings</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">All tasks, chats, gallery items &amp; preferences are saved automatically</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 ios-shadow">
+              <h3 class="text-sm font-bold mb-1">Tasks by Category</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Your active workload distribution</p>
+              <div class="relative h-56"><canvas id="categoryChart"></canvas></div>
+            </div>
+            <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 ios-shadow">
+              <h3 class="text-sm font-bold mb-1">Completion Status</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Completed vs. remaining tasks per pillar</p>
+              <div class="relative h-56"><canvas id="completionChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 sm:p-6 ios-shadow space-y-5">
+            <h3 class="text-sm font-bold">Appearance &amp; Full Data Backup</h3>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold">Accent Color</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Customize buttons, rings &amp; highlights</p>
+              </div>
+              <div class="flex items-center gap-2.5" id="accentPicker">
+                <button data-accent="#007AFF" data-soft="rgba(0,122,255,0.12)" data-glow="rgba(0,122,255,0.35)" class="w-8 h-8 rounded-full bg-[#007AFF] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                <button data-accent="#5856D6" data-soft="rgba(88,86,214,0.12)" data-glow="rgba(88,86,214,0.35)" class="w-8 h-8 rounded-full bg-[#5856D6] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                <button data-accent="#34C759" data-soft="rgba(52,199,89,0.14)" data-glow="rgba(52,199,89,0.35)" class="w-8 h-8 rounded-full bg-[#34C759] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                <button data-accent="#FF9500" data-soft="rgba(255,149,0,0.14)" data-glow="rgba(255,149,0,0.35)" class="w-8 h-8 rounded-full bg-[#FF9500] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+                <button data-accent="#FF2D55" data-soft="rgba(255,45,85,0.12)" data-glow="rgba(255,45,85,0.35)" class="w-8 h-8 rounded-full bg-[#FF2D55] ring-2 ring-offset-2 ring-transparent hover:scale-110 transition"></button>
+              </div>
+            </div>
+
+            <div class="border-t border-black/5 dark:border-white/5 pt-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-semibold">Full Backup (Tasks, Chat &amp; Gallery)</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Move your data between phone &amp; computer anytime</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="exportJsonBtn" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-iosDarkElevated hover:bg-slate-200 dark:hover:bg-slate-700 transition inline-flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Backup
+                </button>
+                <label class="cursor-pointer text-xs font-semibold px-3.5 py-2 rounded-xl accent-soft-bg accent-text hover:opacity-80 transition inline-flex items-center gap-1.5">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import Backup
+                  <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+                </label>
+                <button id="resetDataBtn" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition inline-flex items-center gap-1.5">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Floating Frosted Tab Bar -->
+  <nav class="lg:hidden fixed bottom-3 inset-x-3 z-30 ios-glass rounded-3xl ios-shadow border border-black/5 dark:border-white/10 px-1 py-2 flex items-center justify-around" id="mobileNav">
+    <button data-tab="today" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl transition">
+      <i data-lucide="sun" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Today</span>
+    </button>
+    <button data-tab="tasks" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl transition">
+      <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Tasks</span>
+    </button>
+    <button data-tab="chat" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl transition">
+      <i data-lucide="sparkles" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Nova AI</span>
+    </button>
+    <button data-tab="studio" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl transition">
+      <i data-lucide="clapperboard" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Studio</span>
+    </button>
+    <button data-tab="insights" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl transition">
+      <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Stats</span>
+    </button>
+  </nav>
+
+  <!-- ================= MODAL: ADD TASK ================= -->
+  <div id="taskModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-iosDarkCard w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600 mx-auto mb-4 sm:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">New Task</h3>
+        <button id="closeTaskModal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-iosDarkElevated flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="addTaskForm" class="space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Task Title</label>
+          <input id="modalTaskTitle" type="text" required placeholder="e.g. Send 3 freelance proposals" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-blue-500/30" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Category</label>
+            <select id="modalTaskCategory" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3.5 py-3 text-sm outline-none">
+              <option value="Freelancing">Freelancing</option>
+              <option value="Developing">Developing</option>
+              <option value="Designing">Designing</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Priority</label>
+            <select id="modalTaskPriority" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3.5 py-3 text-sm outline-none">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Estimated Time</label>
+          <select id="modalTaskEstimate" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-3.5 py-3 text-sm outline-none">
+            <option value="15m">15 min</option>
+            <option value="30m" selected>30 min</option>
+            <option value="45m">45 min</option>
+            <option value="1h">1 hour</option>
+            <option value="2h">2 hours</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full accent-bg text-white font-semibold text-sm py-3.5 rounded-2xl shadow-lg hover:opacity-95 active:scale-[0.98] transition">
+          Add to My List
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: AI ENGINE SETTINGS ================= -->
+  <div id="aiSettingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-iosDarkCard w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">Nova AI Engine</h3>
+        <button id="closeAiSettings" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-iosDarkElevated flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-4 text-sm">
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">
+          <strong>100% Free Mode is active.</strong> Built-in AI handles tasks &amp; daily coaching, and <strong>Pollinations.ai</strong> generates free images without any API key.
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1.5">Optional: Connect Free Gemini API Key</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza... (stored only in your browser)" class="w-full bg-slate-100 dark:bg-iosDarkElevated rounded-2xl px-4 py-2.5 text-sm outline-none" />
+          <p class="text-[11px] text-slate-400 mt-1.5">Keys stay solely in your device's local storage.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="saveAiKeyBtn" class="flex-1 accent-bg text-white font-semibold text-xs py-3 rounded-2xl hover:opacity-95 transition">Save Settings</button>
+          <button id="clearAiKeyBtn" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-iosDarkElevated text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">Clear Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: INSTALL ON PHONE GUIDE ================= -->
+  <div id="installModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white dark:bg-iosDarkCard w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold flex items-center gap-2"><i data-lucide="smartphone" class="w-5 h-5 accent-text"></i> Install Nova on Phone</h3>
+        <button id="closeInstallModal" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-iosDarkElevated flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <div class="p-3.5 rounded-2xl bg-slate-100 dark:bg-iosDarkElevated">
+          <p class="font-bold text-slate-900 dark:text-white mb-1">1. Host the file for FREE (30 seconds)</p>
+          <p>Download this HTML file as <code>index.html</code>, then drag it onto <strong>app.netlify.com/drop</strong> (free HTTPS link) or GitHub Pages.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-blue-500/10">
+          <p class="font-bold text-blue-700 dark:text-blue-300 mb-1">2. iPhone (Safari)</p>
+          <p>Open your link in Safari → tap <strong>Share (↑)</strong> → tap <strong>Add to Home Screen</strong>. It runs full-screen like a native iOS app!</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10">
+          <p class="font-bold text-emerald-700 dark:text-emerald-300 mb-1">3. Android (Chrome)</p>
+          <p>Open your link in Chrome → tap <strong>⋮ Menu</strong> → tap <strong>Install App</strong> or <strong>Add to Home Screen</strong>.</p>
+        </div>
+      </div>
+      <button id="downloadAppHtmlBtn" class="w-full accent-bg text-white text-xs font-semibold py-3 rounded-2xl hover:opacity-95 transition flex items-center justify-center gap-2">
+        <i data-lucide="download" class="w-4 h-4"></i> Download App File (index.html)
+      </button>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'nova_ios_hub_v2';
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nova_ios_hub_v1');
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            tasks: state.tasks,
+            messages: state.messages,
+            gallery: state.gallery,
+            darkMode: state.darkMode,
+            accent: state.accent,
+            accentSoft: state.accentSoft,
+            accentGlow: state.accentGlow,
+            geminiKey: state.geminiKey,
+            streak: state.streak,
+            focusMinutes: state.focusMinutes,
+            lang: state.lang,
+          }));
+        } catch (e) {}
+      }
+
+      const CAT_META = {
+        Freelancing: { color: '#FF9500', bg: 'bg-amber-500/12 text-amber-600 dark:text-amber-400', icon: 'briefcase' },
+        Developing:  { color: '#007AFF', bg: 'bg-blue-500/12 text-blue-600 dark:text-blue-400', icon: 'code-2' },
+        Designing:   { color: '#FF2D55', bg: 'bg-pink-500/12 text-pink-600 dark:text-pink-400', icon: 'palette' },
+        Other:       { color: '#34C759', bg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400', icon: 'sparkles' },
+      };
+
+      const PRIORITY_META = {
+        High:   { cls: 'bg-rose-500/12 text-rose-600 dark:text-rose-400', dot: 'bg-rose-500' },
+        Medium: { cls: 'bg-amber-500/12 text-amber-600 dark:text-amber-400', dot: 'bg-amber-500' },
+        Low:    { cls: 'bg-slate-200/80 dark:bg-white/10 text-slate-500 dark:text-slate-400', dot: 'bg-slate-400' },
+      };
+
+      const DEFAULT_TASKS = [
+        { id: 't1', title: 'Send 3 tailored proposals to web & UI clients', category: 'Freelancing', priority: 'High', estimate: '45m', done: false, createdAt: Date.now() },
+        { id: 't2', title: 'Build responsive glassmorphism nav component', category: 'Developing', priority: 'High', estimate: '1h', done: false, createdAt: Date.now() - 1000 },
+        { id: 't3', title: 'Sketch modern iOS onboarding card screens', category: 'Designing', priority: 'Medium', estimate: '45m', done: false, createdAt: Date.now() - 2000 },
+        { id: 't4', title: 'Update portfolio case study metrics & screenshots', category: 'Freelancing', priority: 'Medium', estimate: '30m', done: true, createdAt: Date.now() - 3000 },
+        { id: 't5', title: 'Review CSS animations & dark mode contrast', category: 'Designing', priority: 'Low', estimate: '30m', done: false, createdAt: Date.now() - 4000 },
+        { id: 't6', title: 'Take a 20-minute screen-free walk & hydrate', category: 'Other', priority: 'Low', estimate: '30m', done: true, createdAt: Date.now() - 5000 },
+      ];
+
+      const DAILY_PLAN_POOL = {
+        Freelancing: [
+          { title: 'Optimize freelance bio with 1 clear niche outcome', priority: 'High', estimate: '30m' },
+          { title: 'Follow up politely with 2 past prospects or leads', priority: 'Medium', estimate: '15m' },
+          { title: 'Draft a reusable discovery call checklist', priority: 'Medium', estimate: '30m' },
+          { title: 'Record a 60-sec Loom walkthrough for a prospect', priority: 'High', estimate: '30m' },
+        ],
+        Developing: [
+          { title: 'Refactor one slow component for cleaner state', priority: 'High', estimate: '45m' },
+          { title: 'Add keyboard shortcuts & accessibility labels', priority: 'Medium', estimate: '30m' },
+          { title: 'Build a reusable toast & modal notification hook', priority: 'Medium', estimate: '45m' },
+          { title: 'Write README docs for your latest GitHub repo', priority: 'Low', estimate: '30m' },
+        ],
+        Designing: [
+          { title: 'Redesign a weather widget with iOS liquid glass', priority: 'High', estimate: '45m' },
+          { title: 'Create a harmonious light & dark token palette', priority: 'Medium', estimate: '30m' },
+          { title: 'Audit typography hierarchy & button tap targets', priority: 'Low', estimate: '30m' },
+          { title: 'Design 3 micro-interaction states for task cards', priority: 'Medium', estimate: '45m' },
+        ],
+        Other: [
+          { title: 'Read 10 pages on product design or business', priority: 'Low', estimate: '30m' },
+          { title: 'Review tomorrow’s top 3 priorities before sleep', priority: 'Medium', estimate: '15m' },
+          { title: 'Practice speaking English client pitch for 5 min', priority: 'Low', estimate: '15m' },
+          { title: 'Clean desktop & organize project asset folders', priority: 'Low', estimate: '30m' },
+        ],
+      };
+
+      const IDEAS_BANK = [
+        { id: 'i1', category: 'Freelancing', title: 'Value-First Loom Outreach', desc: 'Send a 60-second screen recording showing one concrete UI improvement to a business owner before pitching.', estimate: '30m', priority: 'High' },
+        { id: 'i2', category: 'Developing', title: 'Zero-Backend PWA Builder', desc: 'Turn your favorite utility tool into an installable Progressive Web App with offline caching and smooth gestures.', estimate: '2h', priority: 'High' },
+        { id: 'i3', category: 'Designing', title: 'iOS Floating Tab Concept', desc: 'Craft a translucent pill-shaped bottom navigation bar with bouncy spring icons and adaptive blur.', estimate: '45m', priority: 'Medium' },
+        { id: 'i4', category: 'Freelancing', title: '3-Tier Pricing Sheet', desc: 'Package your services into Starter, Growth, and Pro tiers so clients choose the middle option effortlessly.', estimate: '45m', priority: 'High' },
+        { id: 'i5', category: 'Developing', title: 'AI Prompt Shortcuts Bar', desc: 'Add customizable one-tap command chips to your app so users get instant results without typing long prompts.', estimate: '1h', priority: 'Medium' },
+        { id: 'i6', category: 'Designing', title: 'Before & After Case Study', desc: 'Take an old landing page, redesign the hero section cleanly, and share the side-by-side transformation.', estimate: '1h', priority: 'Medium' },
+        { id: 'i7', category: 'Other', title: '25/5 Deep Work Rhythm', desc: 'Silence notifications for 25 minutes on a single high-impact task, then stretch for 5 minutes away from screens.', estimate: '30m', priority: 'Low' },
+        { id: 'i8', category: 'Freelancing', title: 'Weekly Client Win Log', desc: 'Write down 1 measurable win per project (faster load time, more leads) to power your next sales pitch.', estimate: '15m', priority: 'Low' },
+      ];
+
+      const DEFAULT_MESSAGES = [
+        {
+          id: 'm1',
+          role: 'ai',
+          text: "Hey! I'm **Nova**, your free AI assistant. Everything you do saves automatically! Try saying:\n• **\"add task: design pricing cards\"**\n• **\"generate image: neon iOS glass orb\"**\n• **\"make video: futuristic workspace\"**\n• **\"plan my day\"**",
+          time: getTimeStr(),
+        }
+      ];
+
+      const I18N = {
+        en: { newTask: 'New Task', navToday: 'Today', navTasks: 'All Tasks', navChat: 'AI Assistant', navStudio: 'AI Studio', navIdeas: 'Ideas Lab', navInsights: 'Insights', toggleLang: 'فارسی' },
+        fa: { newTask: 'تسک جدید', navToday: 'امروز', navTasks: 'همه تسک‌ها', navChat: 'دستیار هوش مصنوعی', navStudio: 'استودیو AI', navIdeas: 'ایده‌ها', navInsights: 'آمار و تنظیمات', toggleLang: 'EN' },
+      };
+
+      const saved = loadState();
+      const state = {
+        activeTab: 'today',
+        todayCategory: 'All',
+        tasksCategory: 'All',
+        taskStatus: 'all',
+        searchQuery: '',
+        tasks: saved?.tasks?.length ? saved.tasks : DEFAULT_TASKS,
+        messages: saved?.messages?.length ? saved.messages : DEFAULT_MESSAGES,
+        gallery: Array.isArray(saved?.gallery) ? saved.gallery : [],
+        darkMode: saved?.darkMode ?? false,
+        accent: saved?.accent || '#007AFF',
+        accentSoft: saved?.accentSoft || 'rgba(0,122,255,0.12)',
+        accentGlow: saved?.accentGlow || 'rgba(0,122,255,0.35)',
+        geminiKey: saved?.geminiKey || '',
+        streak: saved?.streak ?? 3,
+        focusMinutes: saved?.focusMinutes ?? 45,
+        lang: saved?.lang || 'en',
+        ttsEnabled: false,
+        activeIdeaSet: IDEAS_BANK.slice(0, 6),
+        currentVideoBgImg: null,
+        timer: { durationSec: 25 * 60, remainingSec: 25 * 60, running: false, intervalId: null, taskId: null }
+      };
+
+      function getTimeStr() {
+        return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+      function formatMd(text) {
+        return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+      }
+      function showToast(msg, icon = 'check-circle-2') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 -translate-y-2';
+        el.innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5 text-emerald-400 dark:text-emerald-600"></i><span>${escapeHtml(msg)}</span>`;
+        container.appendChild(el);
+        lucide.createIcons({ nodes: [el] });
+        requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
+        setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 2600);
+      }
+
+      function applyLang() {
+        const dict = I18N[state.lang] || I18N.en;
+        document.documentElement.dir = state.lang === 'fa' ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+        const lBtn = document.getElementById('langLabelDesktop');
+        if (lBtn) lBtn.textContent = dict.toggleLang;
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.documentElement.style.setProperty('--accent', state.accent);
+        document.documentElement.style.setProperty('--accent-soft', state.accentSoft);
+        document.documentElement.style.setProperty('--accent-glow', state.accentGlow);
+        const lbl = document.getElementById('themeLabelDesktop');
+        if (lbl) lbl.textContent = state.darkMode ? 'Light' : 'Dark';
+        document.querySelectorAll('#accentPicker button').forEach(btn => {
+          const isActive = btn.dataset.accent.toLowerCase() === state.accent.toLowerCase();
+          btn.classList.toggle('ring-slate-900', isActive && !state.darkMode);
+          btn.classList.toggle('ring-white', isActive && state.darkMode);
+          btn.classList.toggle('ring-transparent', !isActive);
+        });
+        if (state.activeTab === 'insights') renderCharts();
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+        const target = document.getElementById(`view-${tab}`);
+        if (target) {
+          target.classList.remove('hidden');
+          target.classList.remove('view-enter');
+          void target.offsetWidth;
+          target.classList.add('view-enter');
+        }
+        const titles = { today: 'Today', tasks: 'All Tasks', chat: 'AI Assistant', studio: 'AI Studio', ideas: 'Ideas Lab', insights: 'Insights' };
+        const sub = document.getElementById('mobileHeaderSub');
+        if (sub) sub.textContent = titles[tab] || 'Nova';
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+            active ? 'accent-soft-bg accent-text' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/50 dark:hover:bg-white/5 font-medium'
+          }`;
+        });
+        document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.className = `mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-2xl transition ${active ? 'accent-text' : 'text-slate-400 dark:text-slate-500'}`;
+        });
+        if (tab === 'insights') setTimeout(renderCharts, 50);
+        if (tab === 'chat') scrollChatToBottom();
+        if (tab === 'studio') drawVideoFrame(0);
+      }
+
+      function addTask({ title, category = 'Other', priority = 'Medium', estimate = '30m' }) {
+        const cleanTitle = title.trim();
+        if (!cleanTitle) return null;
+        const t = { id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title: cleanTitle, category: CAT_META[category] ? category : 'Other', priority: PRIORITY_META[priority] ? priority : 'Medium', estimate: estimate || '30m', done: false, createdAt: Date.now() };
+        state.tasks.unshift(t);
+        saveState();
+        renderAll();
+        return t;
+      }
+      function toggleTask(id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        t.done = !t.done;
+        if (t.done) showToast(`Completed: ${t.title.slice(0, 26)}`, 'check');
+        saveState();
+        renderAll();
+      }
+      function deleteTask(id) {
+        state.tasks = state.tasks.filter(x => x.id !== id);
+        if (state.timer.taskId === id) state.timer.taskId = null;
+        saveState();
+        renderAll();
+        showToast('Task removed', 'trash-2');
+      }
+      function setFocusTask(id) {
+        const t = state.tasks.find(x => x.id === id);
+        if (!t) return;
+        state.timer.taskId = t.id;
+        const mins = parseInt(t.estimate) || 25;
+        const preset = mins >= 45 ? 45 : (mins <= 15 ? 15 : 25);
+        stopTimer();
+        state.timer.durationSec = preset * 60;
+        state.timer.remainingSec = preset * 60;
+        renderTimer();
+        switchTab('today');
+        showToast(`Focusing on "${t.title.slice(0, 24)}..."`, 'zap');
+      }
+      function generateDailyPlan() {
+        const existingTitles = new Set(state.tasks.map(t => t.title.toLowerCase()));
+        let added = 0;
+        Object.keys(DAILY_PLAN_POOL).forEach(cat => {
+          const candidates = DAILY_PLAN_POOL[cat].filter(item => !existingTitles.has(item.title.toLowerCase()));
+          if (candidates.length > 0) {
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            addTask({ title: pick.title, category: cat, priority: pick.priority, estimate: pick.estimate });
+            added++;
+          }
+        });
+        showToast(added > 0 ? `Added ${added} fresh daily tasks!` : 'Daily plan is already stacked!', 'sparkles');
+        return added;
+      }
+
+      // ---------- Focus Timer ----------
+      function formatTimer(sec) {
+        return `${Math.floor(sec / 60).toString().padStart(2, '0')}:${(sec % 60).toString().padStart(2, '0')}`;
+      }
+      function renderTimer() {
+        document.getElementById('timerDisplay').textContent = formatTimer(state.timer.remainingSec);
+        document.getElementById('timerToggleLabel').textContent = state.timer.running ? 'Pause' : 'Start Focus';
+        const activeTask = state.tasks.find(t => t.id === state.timer.taskId) || state.tasks.find(t => !t.done);
+        if (activeTask) {
+          state.timer.taskId = activeTask.id;
+          document.getElementById('focusTaskTitle').textContent = activeTask.title;
+          document.getElementById('focusTaskMeta').textContent = `${activeTask.category} • ${activeTask.priority} priority • ${activeTask.estimate}`;
+        } else {
+          document.getElementById('focusTaskTitle').textContent = 'All caught up! Add a task or generate a plan';
+          document.getElementById('focusTaskMeta').textContent = 'Take a well-earned breather';
+        }
+      }
+      function stopTimer() {
+        if (state.timer.intervalId) { clearInterval(state.timer.intervalId); state.timer.intervalId = null; }
+        state.timer.running = false;
+      }
+      function toggleTimer() {
+        if (state.timer.running) { stopTimer(); renderTimer(); return; }
+        state.timer.running = true;
+        renderTimer();
+        state.timer.intervalId = setInterval(() => {
+          if (state.timer.remainingSec > 0) {
+            state.timer.remainingSec--;
+            document.getElementById('timerDisplay').textContent = formatTimer(state.timer.remainingSec);
+          } else {
+            stopTimer();
+            state.focusMinutes += Math.round(state.timer.durationSec / 60);
+            saveState();
+            renderTimer();
+            showToast('Focus sprint complete!', 'award');
+          }
+        }, 1000);
+      }
+
+      // ---------- Render Tasks & KPIs ----------
+      function renderTaskCard(t) {
+        const cm = CAT_META[t.category] || CAT_META.Other;
+        const pm = PRIORITY_META[t.priority] || PRIORITY_META.Medium;
+        return `
+          <div class="group bg-white dark:bg-iosDarkCard rounded-2xl p-3.5 sm:p-4 ios-shadow flex items-center gap-3.5 transition ${t.done ? 'opacity-65' : ''}">
+            <button data-action="toggle" data-id="${t.id}" aria-label="Toggle task" class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition ${t.done ? 'accent-bg accent-border text-white check-pop' : 'border-slate-300 dark:border-slate-600 hover:border-blue-500'}">
+              ${t.done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold leading-snug truncate ${t.done ? 'line-through text-slate-400' : ''}">${escapeHtml(t.title)}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${cm.bg}"><i data-lucide="${cm.icon}" class="w-2.5 h-2.5"></i>${t.category}</span>
+                <span class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${pm.cls}"><span class="w-1.5 h-1.5 rounded-full ${pm.dot}"></span>${t.priority}</span>
+                <span class="text-[10px] font-medium text-slate-400 ml-0.5">${escapeHtml(t.estimate)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${!t.done ? `<button data-action="focus" data-id="${t.id}" title="Focus" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-iosDarkElevated hover:accent-soft-bg hover:accent-text text-slate-500 flex items-center justify-center transition"><i data-lucide="play" class="w-3.5 h-3.5"></i></button>` : ''}
+              <button data-action="delete" data-id="${t.id}" title="Delete" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-iosDarkElevated hover:bg-rose-500/15 hover:text-rose-500 text-slate-400 flex items-center justify-center transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAll() {
+        const now = new Date();
+        const hr = now.getHours();
+        document.getElementById('greetingTitle').textContent = state.lang === 'fa'
+          ? (hr < 12 ? 'صبح بخیر' : (hr < 18 ? 'عصر بخیر' : 'شب بخیر'))
+          : (hr < 12 ? 'Good morning' : (hr < 18 ? 'Good afternoon' : 'Good evening'));
+        document.getElementById('liveDateText').textContent = now.toLocaleDateString(state.lang === 'fa' ? 'fa-IR' : undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+
+        const total = state.tasks.length;
+        const doneCount = state.tasks.filter(t => t.done).length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+
+        document.getElementById('heroRingCircle').style.strokeDashoffset = 251.3 - (251.3 * pct) / 100;
+        document.getElementById('heroRingPct').textContent = `${pct}%`;
+        document.getElementById('sidebarRingCircle').style.strokeDashoffset = 113.1 - (113.1 * pct) / 100;
+        document.getElementById('sidebarRingPct').textContent = `${pct}%`;
+        document.getElementById('sidebarStreakText').textContent = `${doneCount} of ${total} saved`;
+        document.getElementById('dynamicIslandText').textContent = `${state.streak} day streak • ${total - doneCount} left`;
+        document.getElementById('navTodayBadge').textContent = total - doneCount;
+        document.getElementById('navTasksBadge').textContent = total;
+        document.getElementById('progressSubtitle').textContent = pct === 100 && total > 0 ? 'All daily goals crushed!' : `${doneCount} of ${total} completed today`;
+
+        const counts = { Freelancing: [0, 0], Developing: [0, 0], Designing: [0, 0], Other: [0, 0] };
+        state.tasks.forEach(t => { if (counts[t.category]) { counts[t.category][1]++; if (t.done) counts[t.category][0]++; } });
+        document.getElementById('kpiFreelance').textContent = `${counts.Freelancing[0]}/${counts.Freelancing[1]}`;
+        document.getElementById('kpiDev').textContent = `${counts.Developing[0]}/${counts.Developing[1]}`;
+        document.getElementById('kpiDesign').textContent = `${counts.Designing[0]}/${counts.Designing[1]}`;
+        document.getElementById('kpiOther').textContent = `${counts.Other[0]}/${counts.Other[1]}`;
+
+        document.querySelectorAll('.cat-pill').forEach(btn => {
+          const active = btn.dataset.cat === state.todayCategory;
+          btn.className = `cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0 ${active ? 'accent-bg text-white shadow-sm' : 'bg-white dark:bg-iosDarkCard text-slate-600 dark:text-slate-300 ios-shadow'}`;
+        });
+        document.querySelectorAll('.cat-pill-all').forEach(btn => {
+          const active = btn.dataset.cat === state.tasksCategory;
+          btn.className = `cat-pill-all px-3.5 py-1.5 rounded-full text-xs font-semibold transition shrink-0 ${active ? 'accent-bg text-white shadow-sm' : 'bg-white dark:bg-iosDarkCard text-slate-600 dark:text-slate-300 ios-shadow'}`;
+        });
+        document.querySelectorAll('.status-tab').forEach(btn => {
+          const active = btn.dataset.status === state.taskStatus;
+          btn.className = `status-tab px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${active ? 'bg-white dark:bg-iosDarkElevated text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'}`;
+        });
+
+        const todaySorted = state.tasks.filter(t => state.todayCategory === 'All' || t.category === state.todayCategory).sort((a, b) => Number(a.done) - Number(b.done));
+        document.getElementById('todayTasksList').innerHTML = todaySorted.length ? todaySorted.slice(0, 6).map(renderTaskCard).join('') : `<div class="bg-white dark:bg-iosDarkCard rounded-3xl p-8 text-center ios-shadow"><p class="text-sm font-semibold">No tasks here yet</p></div>`;
+
+        const allFiltered = state.tasks.filter(t => (state.tasksCategory === 'All' || t.category === state.tasksCategory) && (state.taskStatus === 'all' || (state.taskStatus === 'active' ? !t.done : t.done)) && (!state.searchQuery || t.title.toLowerCase().includes(state.searchQuery.toLowerCase())));
+        document.getElementById('allTasksList').innerHTML = allFiltered.length ? allFiltered.map(renderTaskCard).join('') : `<div class="bg-white dark:bg-iosDarkCard rounded-3xl p-8 text-center ios-shadow"><p class="text-sm font-semibold">No matching tasks</p></div>`;
+
+        renderTimer();
+        renderIdeas();
+        renderGallery();
+        renderChat();
+        lucide.createIcons();
+        if (state.activeTab === 'insights') renderCharts();
+      }
+
+      // ---------- AI Image Generator (Pollinations.ai FREE) ----------
+      function generateFreeImage(rawPrompt) {
+        const prompt = (rawPrompt || '').trim();
+        if (!prompt) { showToast('Please enter an image description', 'alert-circle'); return; }
+        const style = document.getElementById('imgStyleSelect').value;
+        const [w, h] = document.getElementById('imgRatioSelect').value.split('x');
+        const model = document.getElementById('imgModelSelect').value;
+        const seed = Math.floor(Math.random() * 999999);
+        const fullPrompt = `${prompt}, ${style}`;
+        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&model=${model}&seed=${seed}&nologo=true`;
+
+        const card = document.getElementById('imgPreviewCard');
+        const imgEl = document.getElementById('generatedImgEl');
+        const loader = document.getElementById('imgLoader');
+        card.classList.remove('hidden');
+        loader.classList.remove('hidden');
+        imgEl.classList.add('opacity-0');
+        document.getElementById('generatedImgCaption').textContent = prompt;
+        document.getElementById('downloadImgLink').href = url;
+
+        imgEl.onload = () => {
+          loader.classList.add('hidden');
+          imgEl.classList.remove('opacity-0');
+          state.gallery.unshift({ id: 'g_' + Date.now(), prompt, url, createdAt: Date.now() });
+          state.gallery = state.gallery.slice(0, 20);
+          saveState();
+          renderGallery();
+          showToast('Free AI image ready & saved!', 'sparkles');
+        };
+        imgEl.onerror = () => {
+          loader.classList.add('hidden');
+          showToast('Image server busy — try again in a moment', 'alert-circle');
+        };
+        imgEl.src = url;
+      }
+
+      function renderGallery() {
+        const grid = document.getElementById('mediaGalleryGrid');
+        const cnt = document.getElementById('galleryCount');
+        if (!grid || !cnt) return;
+        cnt.textContent = `${state.gallery.length} saved`;
+        if (state.gallery.length === 0) {
+          grid.innerHTML = `<div class="col-span-full bg-white dark:bg-iosDarkCard rounded-2xl p-6 text-center text-xs text-slate-400 ios-shadow">Your generated AI images will automatically save here.</div>`;
+          return;
+        }
+        grid.innerHTML = state.gallery.map(item => `
+          <div class="bg-white dark:bg-iosDarkCard rounded-2xl overflow-hidden ios-shadow flex flex-col">
+            <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.prompt)}" loading="lazy" class="w-full h-32 object-cover bg-slate-200 dark:bg-slate-800" />
+            <div class="p-2.5 flex items-center justify-between gap-1.5">
+              <p class="text-[10px] font-medium truncate flex-1">${escapeHtml(item.prompt)}</p>
+              <button data-del-gallery="${item.id}" class="text-slate-400 hover:text-rose-500 p-1" title="Remove"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ---------- Free In-Browser Motion Video Creator (.webm) ----------
+      function drawVideoFrame(progress) {
+        const canvas = document.getElementById('videoCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const motion = document.getElementById('vidMotionSelect').value;
+        const caption = document.getElementById('vidCaptionInput').value || 'Nova AI Studio';
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (state.currentVideoBgImg && state.currentVideoBgImg.complete && state.currentVideoBgImg.naturalWidth > 0) {
+          ctx.save();
+          const scale = motion === 'zoom' ? (1 + progress * 0.18) : (motion === 'pulse' ? (1.06 + Math.sin(progress * Math.PI * 2) * 0.05) : 1.15);
+          const panX = motion === 'pan' ? (progress - 0.5) * 60 : 0;
+          ctx.translate(w / 2 + panX, h / 2);
+          ctx.scale(scale, scale);
+          const img = state.currentVideoBgImg;
+          const ratio = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+          const dw = img.naturalWidth * ratio, dh = img.naturalHeight * ratio;
+          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+          // Subtle dark overlay for crisp text readability
+          ctx.fillStyle = 'rgba(0,0,0,0.32)';
+          ctx.fillRect(0, 0, w, h);
+        } else {
+          // Animated futuristic iOS gradient mesh background
+          const grad = ctx.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, `hsl(${210 + progress * 50}, 85%, 18%)`);
+          grad.addColorStop(0.5, `hsl(${255 + progress * 40}, 80%, 30%)`);
+          grad.addColorStop(1, `hsl(${310 - progress * 40}, 75%, 24%)`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Glowing floating orbs
+          for (let i = 0; i < 3; i++) {
+            const angle = progress * Math.PI * 2 + (i * Math.PI * 2) / 3;
+            const ox = w / 2 + Math.cos(angle) * (motion === 'zoom' ? 110 + progress * 40 : 140);
+            const oy = h / 2 + Math.sin(angle * 1.2) * 65;
+            const r = motion === 'pulse' ? 100 + Math.sin(progress * Math.PI * 4 + i) * 25 : 110;
+            const rg = ctx.createRadialGradient(ox, oy, 10, ox, oy, r);
+            rg.addColorStop(0, i === 0 ? 'rgba(100,210,255,0.65)' : i === 1 ? 'rgba(139,92,246,0.55)' : 'rgba(236,72,153,0.5)');
+            rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.arc(ox, oy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Glass caption pill overlay
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, progress * 3 + 0.35);
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        const boxW = Math.min(w - 80, Math.max(260, caption.length * 16 + 60));
+        const bx = (w - boxW) / 2, by = h / 2 - 36;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(bx, by, boxW, 72, 24) : ctx.rect(bx, by, boxW, 72);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 26px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(caption, w / 2, h / 2);
+        ctx.restore();
+      }
+
+      function renderAndExportVideo() {
+        const canvas = document.getElementById('videoCanvas');
+        if (!canvas || !window.MediaRecorder) {
+          showToast('Video recording not supported in this browser', 'alert-circle');
+          return;
+        }
+        const durationSec = Number(document.getElementById('vidDurationSelect').value) || 4;
+        const btn = document.getElementById('renderVideoBtn');
+        const lbl = document.getElementById('renderVideoLabel');
+        const status = document.getElementById('vidStatusText');
+        const dlWrap = document.getElementById('vidDownloadWrap');
+        dlWrap.classList.add('hidden');
+        btn.disabled = true;
+        lbl.textContent = 'Rendering video...';
+        status.textContent = `Recording ${durationSec}s HD clip directly in your browser...`;
+
+        const stream = canvas.captureStream(30);
+        let mime = 'video/webm';
+        if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) mime = 'video/webm;codecs=vp9';
+        const recorder = new MediaRecorder(stream, { mimeType: mime });
+        const chunks = [];
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          document.getElementById('vidDownloadLink').href = url;
+          dlWrap.classList.remove('hidden');
+          btn.disabled = false;
+          lbl.textContent = 'Create & Export Video (.webm)';
+          status.textContent = 'Done! Tap Download .webm to save it to your phone or PC.';
+          showToast('Motion video ready to download!', 'film');
+        };
+
+        recorder.start();
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - start) / (durationSec * 1000));
+          drawVideoFrame(progress);
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            recorder.stop();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      // ---------- Ideas & Calculator ----------
+      function renderIdeas() {
+        const grid = document.getElementById('ideasGrid');
+        if (!grid) return;
+        grid.innerHTML = state.activeIdeaSet.map(idea => {
+          const cm = CAT_META[idea.category] || CAT_META.Other;
+          return `
+            <div class="bg-white dark:bg-iosDarkCard rounded-3xl p-5 ios-shadow flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${cm.bg}"><i data-lucide="${cm.icon}" class="w-3 h-3"></i>${idea.category}</span>
+                  <span class="text-[11px] font-medium text-slate-400">${idea.estimate}</span>
+                </div>
+                <h4 class="text-base font-bold leading-snug">${escapeHtml(idea.title)}</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${escapeHtml(idea.desc)}</p>
+              </div>
+              <button data-add-idea="${idea.id}" class="self-start text-xs font-semibold accent-soft-bg accent-text px-4 py-2 rounded-2xl hover:opacity-80 active:scale-95 transition inline-flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add as Task
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      function updateCalculator() {
+        const income = Math.max(0, Number(document.getElementById('calcIncome').value) || 0);
+        const hoursPerWeek = Math.max(1, Number(document.getElementById('calcHours').value) || 1);
+        const expenses = Math.max(0, Number(document.getElementById('calcExpenses').value) || 0);
+        const totalMonthly = income + expenses;
+        const hourly = Math.ceil(totalMonthly / (hoursPerWeek * 4));
+        document.getElementById('calcHourlyOut').textContent = `$${hourly}/hr`;
+        document.getElementById('calcMiniOut').textContent = `$${(hourly * 10).toLocaleString()}`;
+        document.getElementById('calcWeeklyOut').textContent = `$${Math.ceil(totalMonthly / 4).toLocaleString()}`;
+      }
+
+      // ---------- Charts ----------
+      let catChartInstance = null, compChartInstance = null;
+      function renderCharts() {
+        if (typeof Chart === 'undefined') return;
+        const isDark = state.darkMode;
+        const textColor = isDark ? '#94A3B8' : '#64748B';
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+        const cats = ['Freelancing', 'Developing', 'Designing', 'Other'];
+        const totals = cats.map(c => state.tasks.filter(t => t.category === c).length);
+        const dones = cats.map(c => state.tasks.filter(t => t.category === c && t.done).length);
+        const actives = cats.map((c, i) => totals[i] - dones[i]);
+
+        const ctx1 = document.getElementById('categoryChart');
+        if (ctx1) {
+          if (catChartInstance) catChartInstance.destroy();
+          catChartInstance = new Chart(ctx1, {
+            type: 'doughnut',
+            data: { labels: cats, datasets: [{ data: totals.every(v => v === 0) ? [1, 1, 1, 1] : totals, backgroundColor: ['#FF9500', '#007AFF', '#FF2D55', '#34C759'], borderWidth: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '66%', plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 14, font: { size: 11 } } } } }
+          });
+        }
+        const ctx2 = document.getElementById('completionChart');
+        if (ctx2) {
+          if (compChartInstance) compChartInstance.destroy();
+          compChartInstance = new Chart(ctx2, {
+            type: 'bar',
+            data: { labels: ['Freelance', 'Dev', 'Design', 'Other'], datasets: [{ label: 'Done', data: dones, backgroundColor: '#34C759', borderRadius: 6 }, { label: 'Active', data: actives, backgroundColor: state.accent, borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, color: textColor, font: { size: 11 } }, grid: { color: gridColor } } }, plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 10, padding: 14, font: { size: 11 } } } } }
+          });
+        }
+      }
+
+      // ---------- Chat Engine ----------
+      function scrollChatToBottom() {
+        const el = document.getElementById('chatMessages');
+        if (el) el.scrollTop = el.scrollHeight;
+      }
+      function renderChat() {
+        const container = document.getElementById('chatMessages');
+        if (!container) return;
+        const badge = document.getElementById('aiModeBadge');
+        if (badge) {
+          badge.textContent = state.geminiKey ? 'Gemini Connected' : 'Built-In Free';
+          badge.className = state.geminiKey ? 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400' : 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+        }
+        container.innerHTML = state.messages.map(m => {
+          const isUser = m.role === 'user';
+          return `<div class="flex ${isUser ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] sm:max-w-[75%] rounded-3xl px-4 py-3 text-sm leading-relaxed ${isUser ? 'accent-bg text-white rounded-br-md shadow-sm' : 'bg-slate-100 dark:bg-iosDarkElevated text-slate-800 dark:text-slate-100 rounded-bl-md'}"><div>${formatMd(m.text)}</div><div class="text-[10px] mt-1 ${isUser ? 'text-white/70 text-right' : 'text-slate-400'}">${escapeHtml(m.time || '')}</div></div></div>`;
+        }).join('');
+        scrollChatToBottom();
+      }
+      function speakText(text) {
+        if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ''));
+          utter.rate = 1.02;
+          const orb = document.getElementById('chatOrb');
+          if (orb) orb.classList.add('ai-orb-speaking');
+          utter.onend = () => { if (orb) orb.classList.remove('ai-orb-speaking'); };
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function detectCategoryFromText(text) {
+        const lower = text.toLowerCase();
+        if (/(freelanc|client|upwork|fiverr|proposal|pitch|invoice|pricing)/.test(lower)) return 'Freelancing';
+        if (/(dev|code|coding|bug|api|react|js|html|css|navbar|backend|deploy|git)/.test(lower)) return 'Developing';
+        if (/(design|ui|ux|figma|layout|color|icon|wireframe|prototype|ios)/.test(lower)) return 'Designing';
+        return 'Other';
+      }
+
+      function runLocalAI(input) {
+        const lower = input.toLowerCase().trim();
+
+        // Image Generation trigger (English or Persian!)
+        const imgMatch = input.match(/^(?:generate image|create image|draw|make image|عکس بساز|تصویر بساز)(?:\s*:|\s+)?\s*(.+)/i);
+        if (imgMatch) {
+          const p = imgMatch[1].trim();
+          document.getElementById('imgPromptInput').value = p;
+          switchTab('studio');
+          document.getElementById('studioTabImg').click();
+          setTimeout(() => generateFreeImage(p), 120);
+          return `Opening **AI Studio** and generating your free image for: **"${p}"**!`;
+        }
+
+        // Video Generation trigger (English or Persian!)
+        const vidMatch = input.match(/^(?:make video|create video|generate video|ویدیو بساز|وديو بساز)(?:\s*:|\s+)?\s*(.+)/i);
+        if (vidMatch) {
+          const p = vidMatch[1].trim();
+          document.getElementById('vidCaptionInput').value = p.slice(0, 32);
+          switchTab('studio');
+          document.getElementById('studioTabVid').click();
+          return `Opened the **Video Creator** with your title **"${p.slice(0, 32)}"**! Tap **Create & Export Video (.webm)** to render & download it for free.`;
+        }
+
+        const addMatch = input.match(/^(?:add|create|new)\s+(?:a\s+)?task(?:\s*:|\s+to)?\s+(.+)/i);
+        if (addMatch) {
+          const taskTitle = addMatch[1].trim();
+          const cat = detectCategoryFromText(taskTitle);
+          addTask({ title: taskTitle, category: cat, priority: 'High', estimate: '30m' });
+          return `Done! I added **"${taskTitle}"** under **${cat}** (High priority) and saved it permanently on your device.`;
+        }
+        if (/(plan my day|daily plan|daily tasks|generate.*task|give me.*plan)/.test(lower)) {
+          const added = generateDailyPlan();
+          return added > 0 ? `Generated **${added} fresh tasks** across Freelancing, Developing, Designing & Other!` : `Your daily plan is already stacked with active tasks!`;
+        }
+        if (/(pitch template|proposal template|write.*proposal)/.test(lower)) {
+          return `**Freelance Proposal Template:**\n\n"Hi [Name], I checked [their site/app] and spotted [1 clear improvement]. I design fast, iOS-inspired interfaces that convert visitors. I can deliver [outcome] in [X days]. Want a quick 60-second Loom concept?"`;
+        }
+        if (/(freelanc|client|proposal|pitch|upwork|fiverr)/.test(lower)) {
+          const item = DAILY_PLAN_POOL.Freelancing[Math.floor(Math.random() * DAILY_PLAN_POOL.Freelancing.length)];
+          addTask({ title: item.title, category: 'Freelancing', priority: item.priority, estimate: item.estimate });
+          return `Added a high-leverage freelancing task:\n• **${item.title}** (${item.estimate})`;
+        }
+        if (/(progress|how am i doing|left today|summary|status)/.test(lower)) {
+          const total = state.tasks.length, done = state.tasks.filter(t => t.done).length;
+          return `You've finished **${done} of ${total} tasks (${total ? Math.round((done / total) * 100) : 0}%)** and saved **${state.gallery.length} AI images**.`;
+        }
+        return `I can help you right away:\n• **"add task: [name]"** — create & save a task\n• **"generate image: [description]"** — free AI image\n• **"make video: [title]"** — create & download .webm video\n• **"plan my day"** — balanced daily tasks`;
+      }
+
+      async function handleChatSend(rawText) {
+        const text = rawText.trim();
+        if (!text) return;
+        state.messages.push({ id: 'u_' + Date.now(), role: 'user', text, time: getTimeStr() });
+        saveState();
+        renderChat();
+
+        let reply = '';
+        const isLocalAction = /^(add|create|new)\s+(a\s+)?task|plan my day|generate image|create image|make video|create video|عکس بساز|ویدیو بساز/i.test(text);
+        if (state.geminiKey && !isLocalAction) {
+          const pendingId = 'p_' + Date.now();
+          state.messages.push({ id: pendingId, role: 'ai', text: 'Thinking...', time: getTimeStr() });
+          renderChat();
+          try {
+            const contextTasks = state.tasks.slice(0, 8).map(t => `${t.done ? '[x]' : '[ ]'} ${t.title} (${t.category})`).join('; ');
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: `You are Nova, a concise iOS-style AI assistant. User tasks: ${contextTasks}. Reply concisely.\n\nUser: ${text}` }] }] })
+            });
+            if (!res.ok) throw new Error('API error');
+            const data = await res.json();
+            reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || runLocalAI(text);
+          } catch (err) {
+            reply = runLocalAI(text);
+          }
+          state.messages = state.messages.filter(m => m.id !== pendingId);
+        } else {
+          reply = runLocalAI(text);
+        }
+        state.messages.push({ id: 'a_' + Date.now(), role: 'ai', text: reply, time: getTimeStr() });
+        saveState();
+        renderChat();
+        speakText(reply);
+      }
+
+      function startVoiceInput(targetInputId, autoSubmit = false) {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('Voice input not supported in this browser', 'mic-off'); return; }
+        try {
+          const rec = new SR();
+          rec.lang = state.lang === 'fa' ? 'fa-IR' : 'en-US';
+          showToast('Listening...', 'mic');
+          rec.onresult = (ev) => {
+            const transcript = ev.results?.[0]?.[0]?.transcript || '';
+            const inp = document.getElementById(targetInputId);
+            if (inp && transcript) {
+              inp.value = transcript;
+              if (autoSubmit) { switchTab('chat'); handleChatSend(transcript); inp.value = ''; }
+            }
+          };
+          rec.start();
+        } catch (e) { showToast('Voice unavailable', 'mic-off'); }
+      }
+
+      // ---------- Listeners ----------
+      document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
+      document.getElementById('dynamicIslandBtn').addEventListener('click', () => switchTab('chat'));
+      document.getElementById('themeToggleDesktop').addEventListener('click', () => { state.darkMode = !state.darkMode; saveState(); applyTheme(); });
+      document.getElementById('themeToggleMobile').addEventListener('click', () => { state.darkMode = !state.darkMode; saveState(); applyTheme(); });
+      document.getElementById('langToggleDesktop').addEventListener('click', () => { state.lang = state.lang === 'en' ? 'fa' : 'en'; saveState(); applyLang(); renderAll(); });
+
+      // Modals
+      const openModal = id => { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); };
+      const closeModal = id => { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); };
+
+      document.getElementById('sidebarNewTaskBtn').addEventListener('click', () => openModal('taskModal'));
+      document.getElementById('mobileNewTaskBtn').addEventListener('click', () => openModal('taskModal'));
+      document.getElementById('tasksAddBtn').addEventListener('click', () => openModal('taskModal'));
+      document.getElementById('closeTaskModal').addEventListener('click', () => closeModal('taskModal'));
+      document.getElementById('taskModal').addEventListener('click', e => { if (e.target.id === 'taskModal') closeModal('taskModal'); });
+
+      document.getElementById('openInstallBtnDesktop').addEventListener('click', () => openModal('installModal'));
+      document.getElementById('openInstallBtnMobile').addEventListener('click', () => openModal('installModal'));
+      document.getElementById('closeInstallModal').addEventListener('click', () => closeModal('installModal'));
+      document.getElementById('installModal').addEventListener('click', e => { if (e.target.id === 'installModal') closeModal('installModal'); });
+
+      document.getElementById('downloadAppHtmlBtn').addEventListener('click', () => {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded index.html!', 'download');
+      });
+
+      document.getElementById('addTaskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        addTask({
+          title: document.getElementById('modalTaskTitle').value,
+          category: document.getElementById('modalTaskCategory').value,
+          priority: document.getElementById('modalTaskPriority').value,
+          estimate: document.getElementById('modalTaskEstimate').value,
+        });
+        document.getElementById('addTaskForm').reset();
+        closeModal('taskModal');
+        showToast('Task saved!', 'plus-circle');
+      });
+
+      ['todayTasksList', 'allTasksList'].forEach(listId => {
+        document.getElementById(listId).addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'toggle') toggleTask(btn.dataset.id);
+          if (btn.dataset.action === 'delete') deleteTask(btn.dataset.id);
+          if (btn.dataset.action === 'focus') setFocusTask(btn.dataset.id);
+        });
+      });
+
+      document.getElementById('todayCategoryPills').addEventListener('click', e => { const b = e.target.closest('.cat-pill'); if (b) { state.todayCategory = b.dataset.cat; renderAll(); } });
+      document.getElementById('tasksCategoryPills').addEventListener('click', e => { const b = e.target.closest('.cat-pill-all'); if (b) { state.tasksCategory = b.dataset.cat; renderAll(); } });
+      document.getElementById('taskStatusTabs').addEventListener('click', e => { const b = e.target.closest('.status-tab'); if (b) { state.taskStatus = b.dataset.status; renderAll(); } });
+      document.getElementById('taskSearchInput').addEventListener('input', e => { state.searchQuery = e.target.value; renderAll(); });
+      document.getElementById('clearCompletedBtn').addEventListener('click', () => { state.tasks = state.tasks.filter(t => !t.done); saveState(); renderAll(); showToast('Cleared completed tasks', 'trash-2'); });
+
+      document.getElementById('generateDailyPlanBtn').addEventListener('click', generateDailyPlan);
+      document.getElementById('tasksGenerateBtn').addEventListener('click', generateDailyPlan);
+
+      document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+      document.getElementById('timerResetBtn').addEventListener('click', () => { stopTimer(); state.timer.remainingSec = state.timer.durationSec; renderTimer(); });
+      document.getElementById('timerCompleteBtn').addEventListener('click', () => {
+        if (state.timer.taskId) {
+          const t = state.tasks.find(x => x.id === state.timer.taskId);
+          if (t && !t.done) { t.done = true; stopTimer(); state.timer.remainingSec = state.timer.durationSec; state.timer.taskId = null; saveState(); renderAll(); showToast('Focus task completed!', 'award'); }
+        }
+      });
+      document.querySelectorAll('.timer-preset').forEach(btn => btn.addEventListener('click', () => { stopTimer(); state.timer.durationSec = Number(btn.dataset.timerMin) * 60; state.timer.remainingSec = state.timer.durationSec; renderTimer(); }));
+
+      // Quick AI bar
+      document.getElementById('quickAiSendBtn').addEventListener('click', () => {
+        const inp = document.getElementById('quickAiInput');
+        if (!inp.value.trim()) return;
+        const val = inp.value; inp.value = '';
+        switchTab('chat'); handleChatSend(val);
+      });
+      document.getElementById('quickAiInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('quickAiSendBtn').click(); } });
+      document.getElementById('quickAiVoiceBtn').addEventListener('click', () => startVoiceInput('quickAiInput', true));
+
+      // Chat
+      document.getElementById('chatForm').addEventListener('submit', e => { e.preventDefault(); const inp = document.getElementById('chatInput'); const val = inp.value; inp.value = ''; handleChatSend(val); });
+      document.getElementById('chatVoiceBtn').addEventListener('click', () => startVoiceInput('chatInput', false));
+      document.querySelectorAll('.ai-chip').forEach(btn => btn.addEventListener('click', () => handleChatSend(btn.dataset.prompt)));
+      document.getElementById('ttsToggleBtn').addEventListener('click', () => {
+        state.ttsEnabled = !state.ttsEnabled;
+        const btn = document.getElementById('ttsToggleBtn');
+        btn.innerHTML = `<i data-lucide="${state.ttsEnabled ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${state.ttsEnabled ? 'accent-text' : ''}"></i>`;
+        lucide.createIcons({ nodes: [btn] });
+        showToast(state.ttsEnabled ? 'Voice ON' : 'Voice OFF', 'volume-2');
+      });
+
+      document.getElementById('aiSettingsBtn').addEventListener('click', () => { document.getElementById('geminiKeyInput').value = state.geminiKey; openModal('aiSettingsModal'); });
+      document.getElementById('closeAiSettings').addEventListener('click', () => closeModal('aiSettingsModal'));
+      document.getElementById('aiSettingsModal').addEventListener('click', e => { if (e.target.id === 'aiSettingsModal') closeModal('aiSettingsModal'); });
+      document.getElementById('saveAiKeyBtn').addEventListener('click', () => { state.geminiKey = document.getElementById('geminiKeyInput').value.trim(); saveState(); renderChat(); closeModal('aiSettingsModal'); showToast('Settings saved!', 'check'); });
+      document.getElementById('clearAiKeyBtn').addEventListener('click', () => { state.geminiKey = ''; document.getElementById('geminiKeyInput').value = ''; saveState(); renderChat(); showToast('Cleared API key', 'info'); });
+
+      // AI Studio tabs & actions
+      document.getElementById('studioTabImg').addEventListener('click', () => {
+        document.getElementById('studioImgPanel').classList.remove('hidden');
+        document.getElementById('studioVidPanel').classList.add('hidden');
+        document.getElementById('studioTabImg').className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition bg-white dark:bg-iosDarkElevated shadow-sm';
+        document.getElementById('studioTabVid').className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition text-slate-500 dark:text-slate-400';
+      });
+      document.getElementById('studioTabVid').addEventListener('click', () => {
+        document.getElementById('studioImgPanel').classList.add('hidden');
+        document.getElementById('studioVidPanel').classList.remove('hidden');
+        document.getElementById('studioTabVid').className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition bg-white dark:bg-iosDarkElevated shadow-sm';
+        document.getElementById('studioTabImg').className = 'px-4 py-1.5 rounded-xl text-xs font-semibold transition text-slate-500 dark:text-slate-400';
+        drawVideoFrame(0);
+      });
+
+      document.getElementById('generateImgBtn').addEventListener('click', () => generateFreeImage(document.getElementById('imgPromptInput').value));
+      document.getElementById('mediaGalleryGrid').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-del-gallery]');
+        if (!btn) return;
+        state.gallery = state.gallery.filter(x => x.id !== btn.dataset.delGallery);
+        saveState();
+        renderGallery();
+        lucide.createIcons();
+      });
+      document.getElementById('sendToVideoBtn').addEventListener('click', () => {
+        const caption = document.getElementById('generatedImgCaption').textContent.slice(0, 32) || 'Nova AI Studio';
+        document.getElementById('vidCaptionInput').value = caption;
+        document.getElementById('studioTabVid').click();
+        showToast('Ready to animate! Tap Create Video', 'film');
+      });
+      document.getElementById('vidImageUpload').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => { state.currentVideoBgImg = img; drawVideoFrame(0); showToast('Photo loaded into Video Creator!', 'image'); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('vidCaptionInput').addEventListener('input', () => drawVideoFrame(0));
+      document.getElementById('vidMotionSelect').addEventListener('change', () => drawVideoFrame(0));
+      document.getElementById('renderVideoBtn').addEventListener('click', renderAndExportVideo);
+
+      // Ideas & Calculator
+      document.getElementById('ideasGrid').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-add-idea]');
+        if (!btn) return;
+        const idea = IDEAS_BANK.find(x => x.id === btn.dataset.addIdea);
+        if (!idea) return;
+        addTask({ title: idea.title, category: idea.category, priority: idea.priority, estimate: idea.estimate });
+        showToast(`Added "${idea.title}"!`, 'plus-circle');
+      });
+      document.getElementById('shuffleIdeasBtn').addEventListener('click', () => { state.activeIdeaSet = [...IDEAS_BANK].sort(() => Math.random() - 0.5).slice(0, 6); renderIdeas(); lucide.createIcons(); });
+      ['calcIncome', 'calcHours', 'calcExpenses'].forEach(id => document.getElementById(id).addEventListener('input', updateCalculator));
+
+      // Accent Picker
+      document.getElementById('accentPicker').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-accent]');
+        if (!btn) return;
+        state.accent = btn.dataset.accent; state.accentSoft = btn.dataset.soft; state.accentGlow = btn.dataset.glow;
+        saveState(); applyTheme(); showToast('Accent color saved', 'palette');
+      });
+
+      // Full Export / Import / Reset
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const payload = { version: 2, exportedAt: new Date().toISOString(), tasks: state.tasks, messages: state.messages, gallery: state.gallery, accent: state.accent, darkMode: state.darkMode, streak: state.streak };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'nova-full-backup.json'; a.click(); URL.revokeObjectURL(url);
+        showToast('Full backup exported!', 'download');
+      });
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+            if (Array.isArray(data.messages)) state.messages = data.messages;
+            if (Array.isArray(data.gallery)) state.gallery = data.gallery;
+            if (typeof data.darkMode === 'boolean') state.darkMode = data.darkMode;
+            saveState(); applyTheme(); renderAll();
+            showToast('Backup restored successfully!', 'check-circle-2');
+          } catch (err) {
+            showToast('Invalid backup file', 'alert-circle');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('resetDataBtn').addEventListener('click', () => {
+        state.tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+        state.messages = JSON.parse(JSON.stringify(DEFAULT_MESSAGES));
+        state.gallery = [];
+        saveState(); renderAll(); showToast('Reset to starter data', 'rotate-ccw');
+      });
+
+      // Init
+      applyLang();
+      applyTheme();
+      updateCalculator();
+      switchTab('today');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
